@@ -4,33 +4,31 @@ from statistics import median as m
 g=os.getenv;I=g('MAKEFUN_INPUT_DIR','/input');O=g('MAKEFUN_OUTPUT_DIR','/output')
 for f in os.listdir(I):
  if f[-3:]!='.in':continue
- d=json.load(open(I+'/'+f));t,v=d['timestamps'],d['values']
+ t,v=json.load(open(I+'/'+f)).values()
  y=list(map(log,v));s=sorted(y)
  g,j=max((s[i+1]-s[i],i)for i in range(len(s)-1))
- h=(s[j]+s[j+1])/2 if g>.35 else-9e9
- p=[(a,b)for a,b in zip(t,y)if b>h]
+ h=(s[j]+s[j+1])*.5 if g>.35 else-9e9
+ p=[x for x in zip(t,y)if x[1]>h]
  L='insufficient_data';o=None
- if len(p)>=15 and p[-1][0]-p[0][0]>=14:
+ if len(p)>14 and p[-1][0]-p[0][0]>13:
   T,Y=map(list,zip(*p));n=len(Y);Y=[m(Y[max(0,i-1):i+2])for i in range(n)]
-  b,E=m(Y[:n//4]),m(Y[3*n//4:]);K=max(Y)-b
+  b=m(Y[:n//4]);K=max(Y)-b
   def W(j,h):
    while j and Y[j-1]>h:j-=1
    return(T[j-1]+T[j])/2 if j else T[0]
   u=n
   while u and Y[u-1]>b+.3:u-=1
-  if 2<=n-u<=5 and u and T[-1]-(T[u-1]+T[u])/2<7 and T[u]-T[u-1]<10:pass
-  elif K>.3 and E-b<.55*K and len(a:=[i for i,x in enumerate(Y)if x>b+.5*K])>=3 and T[a[-1]]-T[a[0]]>=2:L='spike_recovery';o=W(Y.index(max(Y)),b+.25*K)
+  if 2<=n-u<=5 and u and T[-1]-(T[u-1]+T[u])/2<7:pass
+  elif K>.3 and Y[-1]-b<.55*K and len(a:=[i for i,x in enumerate(Y)if x>b+.5*K])>=3 and T[a[-1]]-T[a[0]]>=2:L='spike_recovery';o=W(Y.index(max(Y)),b+.25*K)
   else:
-   P=[0.];Q=[0.]
-   for x in Y:P.append(P[-1]+x);Q.append(Q[-1]+x*x)
-   B=(9e9,0,0,0)
-   for c in range(6,n-6):
-    if T[c-1]-T[0]<10 or T[-1]-T[c]<14:continue
-    z=P[c]/c;w=n-c;h2=(P[n]-P[c])/w;e=Q[n]-c*z*z-w*h2*h2
-    if e<B[0]:B=(e,c,z,h2-z)
-   if B[3]>=.12:
-    _,c,z,dc=B;qq=max(3,n//8)
+   M=sum(Y)/n;s=sum(Y[:6])-6*M;D=0;c=0
+   for i in range(6,n-6):
+    if T[i-1]-T[0]>=10 and T[-1]-T[i]>=14 and abs(s)>D:D,c=abs(s),i
+    s+=Y[i]-M
+   z=m(Y[:c])if c else 0;dc=m(Y[c:])-z if c else 0
+   if c and dc>=.12:
+    qq=max(3,n//8)
     if m(Y[-qq:])-m(Y[c:c+qq])>.25:L='sustained_rise';o=W(c,z+.06*dc)
     else:L='step_stable';o=(T[c-1]+T[c])/2
    else:L='no_change'
- json.dump({'label':L,'onset_time':o},open(O+'/'+f[:-2]+'out','w'))
+ json.dump({'label':L,'onset_time':o},open(O+'/%sout'%f[:-2],'w'))
