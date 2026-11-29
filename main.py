@@ -15,7 +15,7 @@ if p[14:]and p[-1][0]-p[0][0]>=14:
   while j and Y[j-1]>h:j-=1
   return(T[max(j-1,0)]+T[j])/2
  while u and Y[u-1]>b+.3:u-=1
- if 1<n-u<6 and u and 2*T[-1]-T[u-1]-T[u]<14:L=L
+ if 1<n-u<6 and u and T[-1]*2-T[u-1]-T[u]<14:L=L
  elif K>.3 and Y[-1]-b<.55*K and(a:=[i for i in range(n)if Y[i]>b+K/2])[2:] and T[a[-1]]-T[a[0]]>=2:L='spike_recovery';o=W(a[0],b+K/4)
  else:
   M=sum(Y)/n;s=sum(Y[:6])-6*M;D=c=0
@@ -23,7 +23,7 @@ if p[14:]and p[-1][0]-p[0][0]>=14:
    if T[i-1]-T[0]>=10 and T[-1]-T[i]>=14 and(e:=abs(s))>D:D,c=e,i
    s+=Y[i]-M
   if c and(dc:=m(Y[c:])-m(Y[:c]))>=.12:
-   q=max(3,n//8)
+   q=max(3,n>>3)
    if m(Y[-q:])-m(Y[c:c+q])>.2:L='sustained_rise';o=W(c,m(Y[:c])+dc/16)
    else:L='step_stable';o=(T[c-1]+T[c])/2
   else:L='no_change'
