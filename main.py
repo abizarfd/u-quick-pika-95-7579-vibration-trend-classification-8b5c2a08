@@ -4,7 +4,7 @@ I,O=os.getenv('MAKEFUN_INPUT_DIR'),os.getenv('MAKEFUN_OUTPUT_DIR')
 f=os.listdir(I)[0]
 t,v=json.load(open(I+'/'+f)).values()
 y=list(map(math.log,v));s=sorted(y)
-g,j=max((s[i+1]-s[i],i)for i in range(len(s)>>1))
+g,j=max((s[i+1]-s[i],i)for i in range(len(s)//2))
 h=s[j]+g/2
 p=[x for x in zip(t,y)if x[1]>h or g<=.35]
 L='insufficient_data';o=None
