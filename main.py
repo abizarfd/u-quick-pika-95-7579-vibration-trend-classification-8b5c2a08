@@ -25,7 +25,7 @@ for f in os.listdir(I):
     s+=Y[i]-M
    if c and(dc:=m(Y[c:])-m(Y[:c]))>=.12:
     q=max(3,n//8)
-    if m(Y[-q:])-m(Y[c:c+q])>.25:L='sustained_rise';o=W(c,m(Y[:c])+dc/16)
+    if m(Y[-q:])-m(Y[c:c+q])>.2:L='sustained_rise';o=W(c,m(Y[:c])+dc/16)
     else:L='step_stable';o=(T[c-1]+T[c])/2
    else:L='no_change'
  json.dump({'label':L,'onset_time':o},open(O+'/%sout'%f[:-2],'w'))
